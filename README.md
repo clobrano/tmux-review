@@ -43,7 +43,7 @@ For structured comments with source paths and quoted excerpts, use the optional 
 - tmux with popup support.
 - Bash for the helper scripts. Your interactive shell can be zsh.
 - An editor that accepts a file path and waits until you close it. Set `VISUAL` or `EDITOR`; the default is `vi`. You can include space-separated options, such as `code --wait`. Use a wrapper script if an option contains spaces.
-- An agent command. By default, `<prefix>a` runs `codex fork --last` when the current pane is running Codex, and `pi --continue` otherwise. Set `@tmux-review-agent-command` to use a different command.
+- An agent CLI. By default, `<prefix>a` supports Codex, Pi, Claude, and Gemini. Set `@tmux-review-agent-command` to use one custom command instead.
 
 Neovim and Review.nvim are optional. The tmux bindings work without them. Neovim’s ANSI rendering needs `capture-pane -e` support. Git is needed only for Review.nvim’s comment storage; tmux-review initializes its state folder as a local Git repository for that purpose.
 
@@ -70,7 +70,7 @@ set -g @tmux-review-agent-command 'pi --continue'
 set -g @tmux-review-comment-key 'C'
 ~~~
 
-When `@tmux-review-agent-command` is unset, tmux-review keeps the existing behavior: it runs `codex fork --last` when the current pane command is `codex`, and `pi --continue` otherwise. The default `<prefix>c` binding replaces tmux's `new-window` binding. The default `<prefix>r` binding replaces `refresh-client`; change `@tmux-review-review-key` to keep that action.
+When `@tmux-review-agent-command` is unset, `<prefix>a` runs `codex fork --last` for Codex, forks the newest saved Pi session for Pi, runs `claude --continue --fork-session` for Claude, and runs `gemini --resume latest` for Gemini. Pi searches the default per-project session store and falls back to `pi --continue` when no session file is found. Unknown pane commands show a message instead of launching Pi. Custom Pi session directories are not searched. The default `<prefix>c` binding replaces tmux's `new-window` binding. The default `<prefix>r` binding replaces `refresh-client`; change `@tmux-review-review-key` to keep that action.
 
 ### Without TPM
 

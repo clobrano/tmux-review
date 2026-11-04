@@ -17,9 +17,7 @@ review_key="${review_key:-r}"
 if [[ -n "$agent_command" ]]; then
   tmux bind-key "$agent_key" split-window -h -l 40% -c '#{pane_current_path}' "$agent_command"
 else
-  tmux bind-key "$agent_key" if-shell -F '#{==:#{pane_current_command},codex}' \
-    'split-window -h -l 40% -c "#{pane_current_path}" "codex fork --last"' \
-    'split-window -h -l 40% -c "#{pane_current_path}" "pi --continue"'
+  tmux bind-key "$agent_key" run-shell -b "'$plugin_root/bin/tmux-review-agent' '#{pane_id}'"
 fi
 
 tmux bind-key "$comment_key" send-keys -X copy-pipe-no-clear \

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pane="${1:?tmux pane id is required}"
+pane_command="$(tmux display -p -t "$pane" '#{pane_current_command}')"
+pane_path="$(tmux display -p -t "$pane" '#{pane_current_path}')"
+plugin_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+shell_quote() {
+  local value=${1//\'/\'\\\'\'}
+  printf "'%s'" "$value"
+}
+
+case "$pane_command" in
+  codex) agent_command='codex fork --last' ;;
+  pi) agent_command="$(shell_quote "$plugin_root/tmux-review-pi-fork")" ;;
+  claude) agent_command='claude --continue --fork-session' ;;
+  gemini) agent_command='gemini --resume latest' ;;
+  *)
+    tmux display-message -t "$pane" 'tmux-review: no agent command configured; set @tmux-review-agent-command'
+    exit 0
+    ;;
+esac
+
+tmux split-window -h -l 40% -c "$pane_path" "$agent_command"

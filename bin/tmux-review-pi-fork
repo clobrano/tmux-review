@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# shortcut: searches only Pi's default per-project store; use a Pi extension for custom session dirs.
+if [[ -n "${PI_CODING_AGENT_SESSION_DIR:-}" ]]; then
+  exec pi --continue
+fi
+
+cwd="$(pwd -P)"
+encoded_cwd="${cwd#/}"
+encoded_cwd="${encoded_cwd//\//-}"
+encoded_cwd="${encoded_cwd//\\/-}"
+encoded_cwd="${encoded_cwd//:/-}"
+agent_dir="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+session_dir="$agent_dir/sessions/--$encoded_cwd--"
+shopt -s nullglob
+sessions=("$session_dir"/*.jsonl)
+
+if ((${#sessions[@]})); then
+  if session_files="$(ls -t -1 "${sessions[@]}" 2>/dev/null)"; then
+    session_file="${session_files%%$'\n'*}"
+    if [[ -n "$session_file" ]]; then
+      exec pi --fork "$session_file"
+    fi
+  fi
+fi
+
+exec pi --continue

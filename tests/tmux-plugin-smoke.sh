@@ -48,7 +48,7 @@ assert_no_binding() {
 (cd "$tmp" && "$repo/tmux-review.tmux")
 assert_binding r display-popup "$repo/bin/tmux-review"
 assert_binding c send-keys "$repo/bin/tmux-comment"
-assert_binding a if-shell '#{==:#{pane_current_command},codex}'
+assert_binding a run-shell "$repo/bin/tmux-review-agent"
 
 : > "$TMUX_REVIEW_TEST_BINDINGS"
 (
