@@ -40,7 +40,7 @@ fi
 
 tmux load-buffer -b tmux-review-comment "$note"
 if (( window_panes > 1 )); then
-  tmux display-panes -d 0 "paste-buffer -p -r -d -b tmux-review-comment -t '%%'"
+  tmux display-panes -d 0 "paste-buffer -p -r -d -b tmux-review-comment -t '%%'; select-pane -t '%%'"
 else
   target=$(tmux display -p '#{pane_id}')
   tmux paste-buffer -p -r -d -b tmux-review-comment -t "$target"

@@ -33,7 +33,7 @@ export TMUX_REVIEW_TEST_DISPLAY_PANES="$tmp/display-panes"
 export TMUX_REVIEW_TEST_PASTE_ARGS="$tmp/paste-args"
 printf 'selected output\n' | "$repo/bin/tmux-comment" %0 2
 
-grep -Fq -- "paste-buffer -p -r -d -b tmux-review-comment -t '%%'" "$TMUX_REVIEW_TEST_DISPLAY_PANES"
+grep -Fq -- "paste-buffer -p -r -d -b tmux-review-comment -t '%%'; select-pane -t '%%'" "$TMUX_REVIEW_TEST_DISPLAY_PANES"
 [[ -s "$TMUX_REVIEW_TEST_BUFFER" ]]
 grep -Fxq '> selected output' "$TMUX_REVIEW_TEST_BUFFER"
 printf 'tmux comment smoke test passed\n'

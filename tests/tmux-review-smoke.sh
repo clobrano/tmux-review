@@ -14,9 +14,14 @@ case "$command" in
   capture-pane) printf 'captured pane output\n' ;;
   display)
     case " $* " in
-      *'#{window_panes}'*) printf '1\n' ;;
+      *'#{window_panes}'*) printf '%s\n' "${TMUX_REVIEW_TEST_WINDOW_PANES:-1}" ;;
+      *'#{pane_id}'*) cat "$TMUX_REVIEW_TEST_CURRENT_PANE" ;;
       *) exit 2 ;;
     esac
+    ;;
+  display-panes)
+    printf '%s\n' "$*" > "$TMUX_REVIEW_TEST_DISPLAY_PANES"
+    printf '%s\n' "$TMUX_REVIEW_TEST_SELECTED_PANE" > "$TMUX_REVIEW_TEST_CURRENT_PANE"
     ;;
   load-buffer) cp "${!#}" "$TMUX_REVIEW_TEST_PASTE" ;;
   paste-buffer) printf '%s\n' "$*" > "$TMUX_REVIEW_TEST_ARGS" ;;
@@ -43,10 +48,18 @@ export XDG_STATE_HOME="$tmp/state"
 export VISUAL='mock-editor --wait'
 export TMUX_REVIEW_TEST_PASTE="$tmp/pasted"
 export TMUX_REVIEW_TEST_ARGS="$tmp/paste-args"
+export TMUX_REVIEW_TEST_DISPLAY_PANES="$tmp/display-panes"
+export TMUX_REVIEW_TEST_CURRENT_PANE="$tmp/current-pane"
 "$repo/bin/tmux-review" %1
 
 [[ "$(<"$TMUX_REVIEW_TEST_PASTE")" == 'Please inspect the reset path.' ]]
 grep -Fq 'captured pane output' "$tmp/state/tmux-review/"*.log
 grep -Fq -- '-t %1' "$TMUX_REVIEW_TEST_ARGS"
 [[ ! -d "$tmp/state/tmux-review/.git" ]]
+
+export TMUX_REVIEW_TEST_WINDOW_PANES=2
+export TMUX_REVIEW_TEST_SELECTED_PANE=%2
+"$repo/bin/tmux-review" %1
+[[ "$(<"$TMUX_REVIEW_TEST_DISPLAY_PANES")" == '-d 0' ]]
+grep -Fq -- '-t %2' "$TMUX_REVIEW_TEST_ARGS"
 printf 'tmux-review smoke test passed\n'

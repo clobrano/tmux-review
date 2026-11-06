@@ -16,7 +16,7 @@ If you need another agent, press `<prefix>a` first to open it in a side-by-side 
 4. Save and close the editor.
 5. If tmux shows pane numbers, press the destination pane’s number. With one pane, the note returns there automatically.
 
-With one pane in the window, the editor opens in a 40% vertical split and the note returns to that pane. With more panes, the editor opens in a popup and you choose the destination pane after writing the note. The note is not kept as a separate file.
+With one pane in the window, the editor opens in a 40% vertical split and the note returns to that pane. With more panes, the editor opens in a popup and you choose the destination pane after writing the note. Focus moves to the destination pane after the note is sent. The note is not kept as a separate file.
 
 This replaces tmux’s default `prefix c` create-window binding.
 
@@ -24,7 +24,7 @@ This replaces tmux’s default `prefix c` create-window binding.
 
 Press `<prefix>r` to open a capture of the current pane in your configured editor. Add comments in the blank area below the instruction at the top. A dashed line separates your comments from the captured pane. After you save and close the editor, tmux sends only the comments above that line to the pane you choose. The captured output stays in the review log for context and is not sent. The log remains under `$XDG_STATE_HOME/tmux-review`, or `~/.local/state/tmux-review` when that variable is unset.
 
-With one pane in the window, comments go back to the current pane. With more panes, choose the destination pane by number. The text is pasted into the agent prompt for you to review and submit.
+With one pane in the window, comments go back to the current pane. With more panes, choose the destination pane by number. Focus moves to that pane after the comments are sent. The text is pasted into the agent prompt for you to review and submit.
 
 For structured comments with source paths and quoted excerpts, use the optional Review.nvim integration described below.
 
