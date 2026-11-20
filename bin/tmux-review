@@ -16,14 +16,17 @@ if ((${#editor_command[@]} == 0)); then
 fi
 editor="${editor_command[0]}"
 root="${XDG_STATE_HOME:-$HOME/.local/state}/tmux-review"
-mkdir -p "$root"
+name="pane${pane#%}-$(date +%s)"
+session="$root/$name"
+mkdir -p "$session"
 if [[ "${editor##*/}" == nvim ]] && command -v git >/dev/null 2>&1; then
-  [ -d "$root/.git" ] || git init -q "$root"
+  git init -q "$session"
 fi
 find "$root" -maxdepth 1 -name '*.log' -mtime +7 -delete
 find "$root" -maxdepth 1 -name '*.ansi' -mtime +7 -delete
-f="$root/pane${pane#%}-$(date +%s).log"
-cd "$root"
+find "$root" -mindepth 1 -maxdepth 1 -type d -name 'pane*' -mtime +7 -exec rm -rf -- {} +
+f="$session/$name.log"
+cd "$session"
 case "${editor##*/}" in
   nvim)
     raw="$f.ansi"
@@ -37,8 +40,8 @@ case "${editor##*/}" in
       -c 'setlocal nomodifiable' "$f"
     ;;
   *)
-    capture=$(mktemp "$root/.capture.XXXXXX")
-    notes=$(mktemp "$root/.comments.XXXXXX")
+    capture=$(mktemp "$session/.capture.XXXXXX")
+    notes=$(mktemp "$session/.comments.XXXXXX")
     trap 'rm -f "$capture" "$notes"' EXIT
     tmux capture-pane -p -J -S - -t "$pane" > "$capture"
     {

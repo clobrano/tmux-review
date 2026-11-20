@@ -22,7 +22,7 @@ This replaces tmux’s default `prefix c` create-window binding.
 
 ### Comment on several sections of a pane
 
-Press `<prefix>r` to open a capture of the current pane in your configured editor. Add comments in the blank area below the instruction at the top. A dashed line separates your comments from the captured pane. After you save and close the editor, tmux sends only the comments above that line to the pane you choose. The captured output stays in the review log for context and is not sent. The log remains under `$XDG_STATE_HOME/tmux-review`, or `~/.local/state/tmux-review` when that variable is unset.
+Press `<prefix>r` to open a capture of the current pane in your configured editor. Add comments in the blank area below the instruction at the top. A dashed line separates your comments from the captured pane. After you save and close the editor, tmux sends only the comments above that line to the pane you choose. The captured output stays in the review log for context and is not sent. Each review gets its own folder under `$XDG_STATE_HOME/tmux-review`, or `~/.local/state/tmux-review` when that variable is unset, holding its log. Folders older than a week are removed.
 
 With one pane in the window, comments go back to the current pane. With more panes, choose the destination pane by number. Focus moves to that pane after the comments are sent. The text is pasted into the agent prompt for you to review and submit.
 
@@ -45,7 +45,7 @@ For structured comments with source paths and quoted excerpts, use the optional 
 - An editor that accepts a file path and waits until you close it. Set `VISUAL` or `EDITOR`; the default is `vi`. You can include space-separated options, such as `code --wait`. Use a wrapper script if an option contains spaces.
 - An agent CLI. By default, `<prefix>a` supports Codex, Pi, Claude, and Gemini. Set `@tmux-review-agent-command` to use one custom command instead.
 
-Neovim and Review.nvim are optional. The tmux bindings work without them. Neovim’s ANSI rendering needs `capture-pane -e` support. Git is needed only for Review.nvim’s comment storage; tmux-review initializes its state folder as a local Git repository for that purpose.
+Neovim and Review.nvim are optional. The tmux bindings work without them. Neovim’s ANSI rendering needs `capture-pane -e` support. Git is needed only for Review.nvim’s comment storage; tmux-review initializes each review’s folder as its own local Git repository for that purpose, so annotations never mix across reviews.
 
 ## Set up
 
