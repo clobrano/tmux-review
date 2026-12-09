@@ -22,5 +22,8 @@ fi
 
 tmux bind-key "$comment_key" send-keys -X copy-pipe-no-clear \
   "$plugin_root/bin/tmux-comment '#{pane_id}' '#{window_panes}'"
-tmux bind-key "$review_key" display-popup -EE -w 95% -h 95% \
-  "$plugin_root/bin/tmux-review"
+review_script="$plugin_root/bin/tmux-review"
+tmux bind-key "$review_key" display-menu -T 'Open review in' \
+  'Split' 1 "split-window -h -l 40% -c '#{pane_current_path}' \"$review_script #{pane_id}\"" \
+  'Popup' 2 "display-popup -EE -w 95% -h 95% \"$review_script #{pane_id}\"" \
+  'Window' 3 "new-window -a -c '#{pane_current_path}' \"$review_script #{pane_id}\""

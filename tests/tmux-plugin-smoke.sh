@@ -46,7 +46,10 @@ assert_no_binding() {
 }
 
 (cd "$tmp" && "$repo/tmux-review.tmux")
-assert_binding r display-popup "$repo/bin/tmux-review"
+assert_binding r display-menu "$repo/bin/tmux-review"
+assert_binding r display-menu split-window
+assert_binding r display-menu display-popup
+assert_binding r display-menu new-window
 assert_binding c send-keys "$repo/bin/tmux-comment"
 assert_binding a run-shell "$repo/bin/tmux-review-agent"
 
@@ -59,7 +62,7 @@ assert_binding a run-shell "$repo/bin/tmux-review-agent"
   cd "$tmp"
   "$repo/tmux-review.tmux"
 )
-assert_binding R display-popup "$repo/bin/tmux-review"
+assert_binding R display-menu "$repo/bin/tmux-review"
 assert_binding C send-keys "$repo/bin/tmux-comment"
 assert_binding z split-window 'claude --continue'
 assert_no_binding r

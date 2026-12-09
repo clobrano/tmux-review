@@ -22,9 +22,9 @@ This replaces tmux’s default `prefix c` create-window binding.
 
 ### Comment on several sections of a pane
 
-Press `<prefix>r` to open a capture of the current pane in your configured editor. Add comments in the blank area below the instruction at the top. A dashed line separates your comments from the captured pane. After you save and close the editor, tmux sends only the comments above that line to the pane you choose. The captured output stays in the review log for context and is not sent. Each review gets its own folder under `$XDG_STATE_HOME/tmux-review`, or `~/.local/state/tmux-review` when that variable is unset, holding its log. Folders older than a week are removed.
+Press `<prefix>r`, then choose where the editor opens: `1` in a split, `2` in a floating window, `3` in a new window. The editor shows a capture of the current pane. Add comments in the blank area below the instruction at the top. A dashed line separates your comments from the captured pane. After you save and close the editor, tmux sends only the comments above that line to the pane you choose. The captured output stays in the review log for context and is not sent. Each review gets its own folder under `$XDG_STATE_HOME/tmux-review`, or `~/.local/state/tmux-review` when that variable is unset, holding its log. Folders older than a week are removed.
 
-With one pane in the window, comments go back to the current pane. With more panes, choose the destination pane by number. Focus moves to that pane after the comments are sent. The text is pasted into the agent prompt for you to review and submit.
+When the editor opens in a split, the editor pane is skipped as a paste destination. With one other pane in the window, comments go back to the current pane. With more panes, choose the destination pane by number. Focus moves to that pane after the comments are sent. The text is pasted into the agent prompt for you to review and submit.
 
 For structured comments with source paths and quoted excerpts, use the optional Review.nvim integration described below.
 

@@ -67,6 +67,15 @@ case "${editor##*/}" in
     fi
     if [[ -s "$notes" ]]; then
       window_panes="$(tmux display -p -t "$pane" '#{window_panes}')"
+      # The review editor can run in a split of the source window; that pane
+      # closes right after, so it is not a paste destination.
+      if [[ -n "${TMUX_PANE:-}" && "$TMUX_PANE" != "$pane" ]] &&
+        tmux list-panes -t "$pane" -F '#{pane_id}' | grep -qx "$TMUX_PANE"; then
+        window_panes=$((window_panes - 1))
+      fi
+      # Window mode: bring the client back so the pane picker below shows the
+      # source window instead of the closing review window.
+      tmux select-window -t "$pane"
       target="$pane"
       if (( window_panes > 1 )); then
         tmux display-panes -d 0
@@ -74,6 +83,7 @@ case "${editor##*/}" in
       fi
       tmux load-buffer -b "tmux-review-comments-$$" "$notes"
       tmux paste-buffer -p -r -d -b "tmux-review-comments-$$" -t "$target"
+      tmux select-pane -t "$target"
     fi
     ;;
 esac

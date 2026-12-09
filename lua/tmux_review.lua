@@ -97,9 +97,12 @@ local function list_panes_in_window(source)
   end
 
   local panes, source_window = {}, nil
+  -- In split or window mode, Neovim runs in its own pane; that pane closes
+  -- right after the export, so it is never a paste destination.
+  local own_pane = vim.env.TMUX_PANE
   for _, line in ipairs(lines) do
     local id, window_id, index, left, command = line:match("^([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t(.*)$")
-    if id then
+    if id and id ~= own_pane then
       local target = {
         id = id,
         window_id = window_id,

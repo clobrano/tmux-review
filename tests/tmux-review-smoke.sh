@@ -23,8 +23,11 @@ case "$command" in
     printf '%s\n' "$*" > "$TMUX_REVIEW_TEST_DISPLAY_PANES"
     printf '%s\n' "$TMUX_REVIEW_TEST_SELECTED_PANE" > "$TMUX_REVIEW_TEST_CURRENT_PANE"
     ;;
+  list-panes) cat "$TMUX_REVIEW_TEST_LIST_PANES" ;;
   load-buffer) cp "${!#}" "$TMUX_REVIEW_TEST_PASTE" ;;
   paste-buffer) printf '%s\n' "$*" > "$TMUX_REVIEW_TEST_ARGS" ;;
+  select-window) : ;;
+  select-pane) printf '%s\n' "$*" > "$TMUX_REVIEW_TEST_SELECT_PANE" ;;
   *) printf 'unexpected tmux command: %s\n' "$command" >&2; exit 2 ;;
 esac
 MOCK
@@ -50,11 +53,17 @@ export TMUX_REVIEW_TEST_PASTE="$tmp/pasted"
 export TMUX_REVIEW_TEST_ARGS="$tmp/paste-args"
 export TMUX_REVIEW_TEST_DISPLAY_PANES="$tmp/display-panes"
 export TMUX_REVIEW_TEST_CURRENT_PANE="$tmp/current-pane"
+export TMUX_REVIEW_TEST_LIST_PANES="$tmp/list-panes"
+export TMUX_REVIEW_TEST_SELECT_PANE="$tmp/select-pane"
+unset TMUX_PANE  # keep pane detection deterministic when run inside tmux
+printf '%%1\n' > "$TMUX_REVIEW_TEST_LIST_PANES"
+printf '%%1\n' > "$TMUX_REVIEW_TEST_CURRENT_PANE"
 "$repo/bin/tmux-review" %1
 
 [[ "$(<"$TMUX_REVIEW_TEST_PASTE")" == 'Please inspect the reset path.' ]]
 grep -Fq 'captured pane output' "$tmp/state/tmux-review/"pane*/*.log
 grep -Fq -- '-t %1' "$TMUX_REVIEW_TEST_ARGS"
+grep -Fq -- '-t %1' "$TMUX_REVIEW_TEST_SELECT_PANE"
 [[ ! -d "$tmp/state/tmux-review/.git" ]]
 
 export TMUX_REVIEW_TEST_WINDOW_PANES=2
@@ -62,7 +71,20 @@ export TMUX_REVIEW_TEST_SELECTED_PANE=%2
 "$repo/bin/tmux-review" %1
 [[ "$(<"$TMUX_REVIEW_TEST_DISPLAY_PANES")" == '-d 0' ]]
 grep -Fq -- '-t %2' "$TMUX_REVIEW_TEST_ARGS"
+grep -Fq -- '-t %2' "$TMUX_REVIEW_TEST_SELECT_PANE"
 printf 'tmux-review smoke test passed\n'
+
+# Split mode: the review editor runs in a second pane of the source window.
+# That pane is skipped, so comments go straight to the source pane.
+rm -f "$TMUX_REVIEW_TEST_DISPLAY_PANES"
+printf '%%1\n%%2\n' > "$TMUX_REVIEW_TEST_LIST_PANES"
+export TMUX_PANE=%2
+"$repo/bin/tmux-review" %1
+unset TMUX_PANE
+[[ ! -e "$TMUX_REVIEW_TEST_DISPLAY_PANES" ]]
+grep -Fq -- '-t %1' "$TMUX_REVIEW_TEST_ARGS"
+grep -Fq -- '-t %1' "$TMUX_REVIEW_TEST_SELECT_PANE"
+printf 'tmux-review split smoke test passed\n'
 
 # Neovim editor: each review gets its own session folder and git repository.
 cat > "$tmp/bin/git" <<'MOCK'
