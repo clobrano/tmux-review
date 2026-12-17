@@ -20,6 +20,10 @@ if ((${#sessions[@]})); then
   if session_files="$(ls -t -1 "${sessions[@]}" 2>/dev/null)"; then
     session_file="${session_files%%$'\n'*}"
     if [[ -n "$session_file" ]]; then
+      fork_name="$(jq -r 'select(.type == "session_info") | .name // empty' "$session_file" 2>/dev/null | tail -n 1 || true)"
+      if [[ -n "$fork_name" ]]; then
+        exec pi --fork "$session_file" -n "$fork_name-fork-$(date +%H:%M)"
+      fi
       exec pi --fork "$session_file"
     fi
   fi
